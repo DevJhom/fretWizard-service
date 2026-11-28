@@ -1,0 +1,15 @@
+-- AlterTable
+ALTER TABLE "ProgressionChord" ADD COLUMN     "ChordType" VARCHAR(10),
+ADD COLUMN     "FretAmount" INTEGER,
+ADD COLUMN     "HiddenTones" VARCHAR(500),
+ADD COLUMN     "ShapeA" BOOLEAN,
+ADD COLUMN     "ShapeC" BOOLEAN,
+ADD COLUMN     "ShapeD" BOOLEAN,
+ADD COLUMN     "ShapeE" BOOLEAN,
+ADD COLUMN     "ShapeG" BOOLEAN,
+ADD COLUMN     "StringA" BOOLEAN,
+ADD COLUMN     "StringB" BOOLEAN,
+ADD COLUMN     "StringD" BOOLEAN,
+ADD COLUMN     "StringG" BOOLEAN,
+ADD COLUMN     "StringHighE" BOOLEAN,
+ADD COLUMN     "StringLowE" BOOLEAN;

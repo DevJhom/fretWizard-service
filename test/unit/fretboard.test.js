@@ -27,6 +27,13 @@ test('strips fields that have no column, at every level', function () {
   assert.deepEqual(Object.keys(parsed.currentCAGED), ['CShape', 'AShape', 'GShape', 'EShape', 'DShape']);
 });
 
+test('accepts every pattern the frontend offers, including sus, diminished and half-diminished chords', function () {
+  ['Sus2 Chord', 'Sus4 Chord', 'Diminished Chord', 'Half-Diminished Chord'].forEach(function (pattern) {
+    var result = fretboardSchema.safeParse(sampleFretboard({ currentPattern: pattern }));
+    assert.equal(result.success, true, pattern);
+  });
+});
+
 test('rejects out-of-range and unknown values, naming the field', function () {
   var cases = [
     [{ fretAmount: 11 }, 'fretAmount'],

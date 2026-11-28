@@ -134,6 +134,22 @@ model ProgressionChord {
   UserId             String           @db.Uuid
   Position           Int
   Degree             Int
+  // Null when the frontend sent no type (it then means a triad)
+  ChordType          String?          @db.VarChar(10)
+  // The edited view: all null when the chord has none, otherwise all set
+  FretAmount         Int?
+  ShapeC             Boolean?
+  ShapeA             Boolean?
+  ShapeG             Boolean?
+  ShapeE             Boolean?
+  ShapeD             Boolean?
+  StringLowE         Boolean?
+  StringA            Boolean?
+  StringD            Boolean?
+  StringG            Boolean?
+  StringB            Boolean?
+  StringHighE        Boolean?
+  HiddenTones        String?          @db.VarChar(500)
   Progression        ChordProgression @relation(fields: [UserId], references: [UserId], onDelete: Cascade, map: "FK_ProgressionChord_ChordProgression")
 
   @@unique([UserId, Position], map: "UQ_ProgressionChord_UserId_Position")

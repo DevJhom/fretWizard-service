@@ -2,7 +2,7 @@ var test = require('node:test');
 var assert = require('node:assert/strict');
 var { prisma, useDatabase } = require('../support/db');
 var { request, buildApp, signUp, bearer } = require('../support/app');
-var { sampleFretboard, sampleProgression } = require('../support/fixtures');
+var { sampleFretboard, sampleProgression, sampleChordView } = require('../support/fixtures');
 
 useDatabase();
 var app = buildApp();
@@ -69,6 +69,30 @@ test('imported cards keep their favorite state', async function () {
   assert.deepEqual(cards.map(function (card) {
     return card.isFavorite;
   }), [false, true, false]);
+});
+
+test('imported progression chords keep their type and view', async function () {
+  var session = await signUp(app);
+  var body = importBody();
+  body.chordProgression.progression[0].type = 'seventh';
+  body.chordProgression.progression[0].view = sampleChordView();
+
+  var res = await postImport(session, body);
+  assert.equal(res.status, 200);
+
+  var chord = (await get(session, '/chord-progression')).body.progression[0];
+  assert.equal(chord.type, 'seventh');
+  assert.deepEqual(chord.view, sampleChordView());
+});
+
+test('a guest fretboard with a new chord pattern imports', async function () {
+  var session = await signUp(app);
+  var body = importBody();
+  body.workspaces.chord.fretboards[0].currentPattern = 'Half-Diminished Chord';
+
+  var res = await postImport(session, body);
+  assert.equal(res.status, 200);
+  assert.equal((await get(session, '/workspaces/chord')).body.fretboards[0].currentPattern, 'Half-Diminished Chord');
 });
 
 test('the account wins for workspaces and the progression; cards are appended', async function () {

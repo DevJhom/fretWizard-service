@@ -401,7 +401,12 @@ type FretboardData = {
 type ChordProgression = {
   key: string
   tonality: 'Major' | 'Minor'
-  progression: { id: string; degree: number }[]
+  progression: {
+    id: string
+    degree: number
+    type?: 'triad' | 'seventh' | 'power'
+    view?: { hiddenTones: string[]; currentCAGED: CurrentCAGED; currentStrings: CurrentStrings; fretAmount: number }
+  }[]
 }
 
 type ImportRequest = {
@@ -433,7 +438,7 @@ On `PUT /chord-progression` (and in an import), incoming progression `id`s are i
 | `fretboards` | Array of 1–50 `FretboardData` |
 | `fretAmount` | Integer 12–24 |
 | `currentKey` | One of `C C♯ D D♯ E F F♯ G G♯ A A♯ B D♭ E♭ G♭ A♭ B♭` |
-| `currentPattern` | One of `Pentatonic Scale`, `Blue Scale`, `Diatonic Scale`, `Chromatic Scale`, `Power Chord`, `Triad`, `Seventh Chord`, `Add9 Chord`, `Add11 Chord`, `Add13 Chord`, `Dominant Chord` |
+| `currentPattern` | One of `Pentatonic Scale`, `Blue Scale`, `Diatonic Scale`, `Chromatic Scale`, `Power Chord`, `Triad`, `Seventh Chord`, `Add9 Chord`, `Add11 Chord`, `Add13 Chord`, `Dominant Chord`, `Sus2 Chord`, `Sus4 Chord`, `Diminished Chord`, `Half-Diminished Chord` |
 | `currentTonality` | `Major` \| `Minor` |
 | `currentAccidental` | `sharp` \| `flat` |
 | `currentHighlightNotes` | 0–12 unique values from `roots`, `minor seconds`, `seconds`, `minor thirds`, `thirds`, `fourths`, `tritones`, `fifths`, `minor sixths`, `sixths`, `minor sevenths`, `sevenths` |
@@ -443,6 +448,8 @@ On `PUT /chord-progression` (and in an import), incoming progression `id`s are i
 | `chordView` | Optional, `shapes` \| `fingering` |
 | progression `key` | For `Major`: one of `C G D A E B F♯ D♭ A♭ E♭ B♭ F`. For `Minor`: one of `A E B F♯ C♯ G♯ E♭ B♭ F C G D`. |
 | progression `degree` | Integer 0–6 |
+| progression `type` | Optional, `triad` \| `seventh` \| `power`; stored as NULL when missing |
+| progression `view` | Optional; `hiddenTones` unique degrees, `currentCAGED`/`currentStrings` as on a fretboard, `fretAmount` 12–24. Stored in nullable columns on `ProgressionChord` (all NULL when there is no view) |
 | `progression` | Array of 0–100 items |
 | `libraryCards` (import) | Array of 0–200 cards |
 

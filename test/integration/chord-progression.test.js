@@ -2,7 +2,7 @@ var test = require('node:test');
 var assert = require('node:assert/strict');
 var { useDatabase } = require('../support/db');
 var { request, buildApp, signUp, bearer } = require('../support/app');
-var { sampleProgression } = require('../support/fixtures');
+var { sampleProgression, sampleChordView } = require('../support/fixtures');
 
 useDatabase();
 var app = buildApp();
@@ -50,6 +50,34 @@ test('a saved progression reads back in order, with server-generated ids', async
   });
 });
 
+test('each chord keeps its type and edited view; chords without them read back without them', async function () {
+  var session = await signUp(app);
+  var view = sampleChordView();
+  await putProgression(session, sampleProgression({
+    progression: [
+      { id: 'client-1', degree: 0, type: 'seventh', view: view },
+      { id: 'client-2', degree: 3, type: 'power' },
+      { id: 'client-3', degree: 4 },
+    ],
+  }));
+
+  var chords = (await getProgression(session)).body.progression;
+  assert.equal(chords[0].type, 'seventh');
+  assert.deepEqual(chords[0].view, view);
+  assert.equal(chords[1].type, 'power');
+  assert.equal('view' in chords[1], false);
+  assert.equal('type' in chords[2], false);
+  assert.equal('view' in chords[2], false);
+});
+
+test('a view with every tone shown reads back with an empty hiddenTones', async function () {
+  var session = await signUp(app);
+  var view = sampleChordView({ hiddenTones: [] });
+  await putProgression(session, sampleProgression({ progression: [{ id: 'client-1', degree: 2, view: view }] }));
+  var chords = (await getProgression(session)).body.progression;
+  assert.deepEqual(chords[0].view, view);
+});
+
 test('PUT replaces the key and the chords, and an empty progression is allowed', async function () {
   var session = await signUp(app);
   await putProgression(session, sampleProgression());
@@ -80,6 +108,11 @@ test('tonality, degrees and length are validated', async function () {
     [sampleProgression({ tonality: 'Lydian' }), 'tonality'],
     [sampleProgression({ progression: [{ id: 'x', degree: 7 }] }), 'progression.0.degree'],
     [sampleProgression({ progression: Array(101).fill({ id: 'x', degree: 1 }) }), 'progression'],
+    [sampleProgression({ progression: [{ id: 'x', degree: 1, type: 'ninth' }] }), 'progression.0.type'],
+    [sampleProgression({ progression: [{ id: 'x', degree: 1, view: sampleChordView({ fretAmount: 25 }) }] }), 'progression.0.view.fretAmount'],
+    [sampleProgression({ progression: [{ id: 'x', degree: 1, view: sampleChordView({ hiddenTones: ['ninths'] }) }] }), 'progression.0.view.hiddenTones.0'],
+    [sampleProgression({ progression: [{ id: 'x', degree: 1, view: sampleChordView({ hiddenTones: ['fifths', 'fifths'] }) }] }), 'progression.0.view.hiddenTones'],
+    [sampleProgression({ progression: [{ id: 'x', degree: 1, view: sampleChordView({ currentStrings: { E: true } }) }] }), 'progression.0.view.currentStrings.A'],
   ];
   for (var entry of cases) {
     var res = await putProgression(session, entry[0]);

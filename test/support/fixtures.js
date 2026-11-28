@@ -28,4 +28,14 @@ function sampleProgression(overrides) {
   }, overrides);
 }
 
-module.exports = { sampleFretboard, withSetup, sampleProgression };
+// How an edited progression chord shows on its neck (ProgressionChordView on the frontend)
+function sampleChordView(overrides) {
+  return Object.assign({
+    hiddenTones: ['fifths'],
+    currentCAGED: { CShape: true, AShape: false, GShape: true, EShape: false, DShape: true },
+    currentStrings: { E: false, A: true, D: true, G: true, B: true, e: false },
+    fretAmount: 15,
+  }, overrides);
+}
+
+module.exports = { sampleFretboard, withSetup, sampleProgression, sampleChordView };
